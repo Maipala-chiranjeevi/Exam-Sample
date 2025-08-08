@@ -12,7 +12,7 @@ interface UseApiFetchReturn {
   data: any | null
   loading: boolean
   error: string | null
-  fetch: (url: string, options?: RequestInit) => Promise<void>
+  fetchData: (url: string, options?: RequestInit) => Promise<void>
   reset: () => void
 }
 
@@ -27,12 +27,12 @@ export function useApiFetch(options: UseApiFetchOptions = {}): UseApiFetchReturn
     setError(null)
   }, [])
 
-  const fetch = useCallback(async (url: string, fetchOptions: RequestInit = {}) => {
+  const fetchData = useCallback(async (url: string, fetchOptions: RequestInit = {}) => {
     try {
       setLoading(true)
       setError(null)
 
-      const response = await fetch(url, {
+      const response = await window.fetch(url, {
         headers: {
           "Content-Type": "application/json",
           ...fetchOptions.headers,
@@ -68,7 +68,7 @@ export function useApiFetch(options: UseApiFetchOptions = {}): UseApiFetchReturn
     data,
     loading,
     error,
-    fetch,
+    fetchData,
     reset,
   }
 }
@@ -83,7 +83,7 @@ interface UseApiMutationReturn {
   data: any | null
   loading: boolean
   error: string | null
-  mutate: (url: string, data?: any, options?: RequestInit) => Promise<void>
+  mutateData: (url: string, data?: any, options?: RequestInit) => Promise<void>
   reset: () => void
 }
 
@@ -98,12 +98,12 @@ export function useApiMutation(options: UseApiMutationOptions = {}): UseApiMutat
     setError(null)
   }, [])
 
-  const mutate = useCallback(async (url: string, body?: any, fetchOptions: RequestInit = {}) => {
+  const mutateData = useCallback(async (url: string, body?: any, fetchOptions: RequestInit = {}) => {
     try {
       setLoading(true)
       setError(null)
 
-      const response = await fetch(url, {
+      const response = await window.fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -141,7 +141,7 @@ export function useApiMutation(options: UseApiMutationOptions = {}): UseApiMutat
     data,
     loading,
     error,
-    mutate,
+    mutateData,
     reset,
   }
 }

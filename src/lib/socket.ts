@@ -18,26 +18,6 @@ export const setupSocket = (io: Server) => {
       console.log(`User ${userId} joined their room`);
     });
 
-    // Handle notifications
-    socket.on('send-notification', (notification: NotificationData) => {
-      console.log('Notification received:', notification);
-      
-      // Broadcast to specific user if userId is provided, otherwise broadcast to all
-      if (notification.userId) {
-        io.to(`user-${notification.userId}`).emit('notification', {
-          ...notification,
-          timestamp: new Date().toISOString(),
-          id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-        });
-      } else {
-        io.emit('notification', {
-          ...notification,
-          timestamp: new Date().toISOString(),
-          id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-        });
-      }
-    });
-
     // Handle quiz completion notifications
     socket.on('quiz-completed', (data: { userId: string; topicId: string; score: number }) => {
       const notification: NotificationData = {
@@ -116,42 +96,9 @@ export const setupSocket = (io: Server) => {
       }
     });
 
-    // Handle messages (legacy support)
-    socket.on('message', (msg: { text: string; senderId: string }) => {
-      socket.emit('message', {
-        text: `Echo: ${msg.text}`,
-        senderId: 'system',
-        timestamp: new Date().toISOString(),
-      });
-    });
-
     // Handle disconnect
     socket.on('disconnect', () => {
       console.log('Client disconnected:', socket.id);
     });
-
-    // Send welcome message
-    socket.emit('message', {
-      text: 'Welcome to Real-time Notification Server!',
-      senderId: 'system',
-      timestamp: new Date().toISOString(),
-    });
   });
-};
-
-// Helper function to send notifications from server-side
-export const sendNotification = (io: Server, notification: NotificationData) => {
-  if (notification.userId) {
-    io.to(`user-${notification.userId}`).emit('notification', {
-      ...notification,
-      timestamp: new Date().toISOString(),
-      id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-    });
-  } else {
-    io.emit('notification', {
-      ...notification,
-      timestamp: new Date().toISOString(),
-      id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-    });
-  }
 };

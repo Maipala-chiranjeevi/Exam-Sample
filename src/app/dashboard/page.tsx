@@ -45,6 +45,7 @@ interface UserProgress {
     lesson: {
       title: string
       exam: {
+        id: string
         title: string
       }
     }

@@ -20,8 +20,14 @@ export async function GET(
       where: { id: examId },
       include: {
         lessons: {
+          orderBy: {
+            position: "asc"
+          },
           include: {
             topics: {
+              orderBy: {
+                position: "asc"
+              },
               include: {
                 video: true,
                 summary: true,
@@ -36,13 +42,7 @@ export async function GET(
                     mcqs: true
                   }
                 }
-              },
-              orderBy: {
-                position: "asc"
               }
-            },
-            orderBy: {
-              position: "asc"
             }
           }
         }

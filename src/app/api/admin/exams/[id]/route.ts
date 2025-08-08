@@ -27,25 +27,3 @@ export async function PATCH(
     return NextResponse.json({ error: "Internal server error" }, { status: 500 })
   }
 }
-
-export async function DELETE(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  try {
-    const session = await getServerSession(authOptions)
-    
-    if (!session || session.user?.role !== "ADMIN") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
-    await db.exam.delete({
-      where: { id: params.id }
-    })
-
-    return NextResponse.json({ message: "Exam deleted successfully" })
-  } catch (error) {
-    console.error("Error deleting exam:", error)
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 })
-  }
-}

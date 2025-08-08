@@ -1,28 +1,20 @@
 "use client"
 
-import { SessionProvider } from "next-auth/react"
+import * as React from "react"
 import { ThemeProvider as NextThemesProvider } from "next-themes"
-import { type ThemeProviderProps } from "next-themes/dist/types"
+import { SessionProvider } from "next-auth/react"
 
-interface ProvidersProps {
-  children: React.ReactNode
-}
-
-export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>
-}
-
-export function Providers({ children }: ProvidersProps) {
+export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <SessionProvider>
-      <ThemeProvider
+      <NextThemesProvider
         attribute="class"
         defaultTheme="system"
         enableSystem
         disableTransitionOnChange
       >
         {children}
-      </ThemeProvider>
+      </NextThemesProvider>
     </SessionProvider>
   )
 }
