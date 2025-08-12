@@ -5,6 +5,8 @@ async function seed() {
   try {
     console.log('Seeding database...')
 
+    const hashedPassword = await bcrypt.hash('password', 10)
+
     // Create admin user
     const adminUser = await db.user.upsert({
       where: { email: 'admin@test.com' },
@@ -12,6 +14,7 @@ async function seed() {
       create: {
         email: 'admin@test.com',
         name: 'Admin User',
+        password: hashedPassword,
         role: 'ADMIN',
       },
     })
@@ -23,6 +26,7 @@ async function seed() {
       create: {
         email: 'user@test.com',
         name: 'Regular User',
+        password: hashedPassword,
         role: 'USER',
       },
     })

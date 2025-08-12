@@ -30,9 +30,10 @@ export const authOptions: NextAuthOptions = {
           return null
         }
 
-        // For demo purposes, we'll use a simple password check
-        // In production, you should hash passwords with bcrypt
-        const isPasswordValid = credentials.password === "password"
+        const isPasswordValid = await bcrypt.compare(
+          credentials.password,
+          user.password
+        )
 
         if (!isPasswordValid) {
           console.log("Invalid password for user:", credentials.email)
