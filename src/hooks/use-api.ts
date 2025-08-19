@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback, useEffect } from 'react'
-import { apiGet, apiPost, apiPut, apiDelete, ApiError } from '@/lib/api-client'
+import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api-client'
 
 interface UseApiState<T> {
   data: T | null
@@ -46,13 +46,15 @@ export function useApi<T = any>(
       options.onError?.(err)
       throw err
     }
-  }, [url, options])
+  // only re-create if url or skipErrorHandler changes
+  }, [url, options.skipErrorHandler, options.onSuccess, options.onError])
 
   useEffect(() => {
     if (options.immediate && url) {
       execute()
     }
-  }, [execute, options.immediate, url])
+    // intentionally NOT including execute to avoid re-trigger loops
+  }, [url, options.immediate]) 
 
   return {
     ...state,
@@ -92,7 +94,7 @@ export function usePostApi<T = any>(
       options.onError?.(err)
       throw err
     }
-  }, [url, options])
+  }, [url, options.skipErrorHandler, options.onSuccess, options.onError])
 
   return {
     ...state,
@@ -131,7 +133,7 @@ export function usePutApi<T = any>(
       options.onError?.(err)
       throw err
     }
-  }, [url, options])
+  }, [url, options.skipErrorHandler, options.onSuccess, options.onError])
 
   return {
     ...state,
@@ -170,7 +172,7 @@ export function useDeleteApi<T = any>(
       options.onError?.(err)
       throw err
     }
-  }, [url, options])
+  }, [url, options.skipErrorHandler, options.onSuccess, options.onError])
 
   return {
     ...state,

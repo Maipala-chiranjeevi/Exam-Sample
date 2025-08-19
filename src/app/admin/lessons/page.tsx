@@ -109,7 +109,7 @@ function AdminLessonsContent() {
           </AlertDescription>
         </Alert>
         <div className="mt-4">
-          <Button onClick={refetch}>Retry</Button>
+          <Button onClick={() => refetch()}>Retry</Button>
         </div>
       </div>
     )
