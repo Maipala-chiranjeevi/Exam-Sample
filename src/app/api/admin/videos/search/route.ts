@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import ZAI from "z-ai-web-dev-sdk"
-
 // Mock YouTube video data for demonstration
 const mockYouTubeVideos = [
   {

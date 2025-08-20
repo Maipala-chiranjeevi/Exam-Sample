@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import ZAI from "z-ai-web-dev-sdk"
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Topic ID and prompt are required" }, { status: 400 })
     }
 
-    const zai = await ZAI.create()
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
     const systemPrompt = `You are an expert educational content creator. Generate flashcards based on the user's requirements. 
     The response should be in JSON format with the following structure:
@@ -33,22 +33,10 @@ export async function POST(req: NextRequest) {
     Generate 5-10 flashcards that cover the key concepts of the topic. Each flashcard should have a clear question/term on the front and a concise answer/definition on the back.
     Make sure the content is educational, accurate, and helps with memorization.`
 
-    const completion = await zai.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: systemPrompt
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: 2000
-    })
-
-    const content = completion.choices[0]?.message?.content
+    const combinedPrompt = `System: ${systemPrompt}\nUser: ${prompt}`;
+    const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+    const result = await model.generateContent(combinedPrompt);
+    const content = result.response.text();
 
     if (!content) {
       return NextResponse.json({ error: "Failed to generate flashcards" }, { status: 500 })

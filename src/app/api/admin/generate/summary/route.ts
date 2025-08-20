@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import ZAI from "z-ai-web-dev-sdk"
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,28 +17,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Topic ID and prompt are required" }, { status: 400 })
     }
 
-    const zai = await ZAI.create()
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
     const systemPrompt = `You are an expert educational content creator. Generate a comprehensive summary based on the user's requirements. 
     The summary should be well-structured, informative, and educational. Focus on key concepts, important details, and provide clear explanations.
     The summary should be comprehensive enough to help students understand the topic thoroughly.`
 
-    const completion = await zai.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: systemPrompt
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: 1500
-    })
-
-    const summary = completion.choices[0]?.message?.content
+    const combinedPrompt = `System: ${systemPrompt}\nUser: ${prompt}`;
+    const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+    const result = await model.generateContent(combinedPrompt);
+    const summary = result.response.text();
 
     if (!summary) {
       return NextResponse.json({ error: "Failed to generate summary" }, { status: 500 })

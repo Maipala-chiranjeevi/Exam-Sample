@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import ZAI from "z-ai-web-dev-sdk"
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Topic ID and prompt are required" }, { status: 400 })
     }
 
-    const zai = await ZAI.create()
+    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string);
 
     const systemPrompt = `You are an expert educational content creator. Generate multiple choice questions (MCQs) based on the user's requirements. 
     The response should be in JSON format with the following structure:
@@ -37,22 +37,10 @@ export async function POST(req: NextRequest) {
     Include a brief explanation for each question to help with learning.
     Make sure the questions are clear, unambiguous, and test different aspects of the topic.`
 
-    const completion = await zai.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: systemPrompt
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: 3000
-    })
-
-    const content = completion.choices[0]?.message?.content
+    const combinedPrompt = `System: ${systemPrompt}\nUser: ${prompt}`;
+    const model = genAI.getGenerativeModel({ model: "gemini-pro"});
+    const result = await model.generateContent(combinedPrompt);
+    const content = result.response.text();
 
     if (!content) {
       return NextResponse.json({ error: "Failed to generate MCQs" }, { status: 500 })
